@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Ren.Py Visual Creator</title>
+<meta name="description" content="Ren.Py Visual Creator">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#16181d;--p:#1e2127;--p2:#272b33;--b:#353a45;--t:#e6e8ec;--m:#8b93a1;--a:#4f9dff;--y:#f5c518;--r:#b3203f;--o:#f97316;--g:#22c55e}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--t);font:14px system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit;color:var(--t);background:var(--p2);border:1px solid var(--b);border-radius:6px;padding:5px 9px;min-width:0}
+button{cursor:pointer}button:hover{border-color:var(--a)}button.pri{background:var(--a);color:#fff;border-color:var(--a)}button.dng:hover{border-color:#e55}
+input[type=color]{padding:1px;width:44px;height:30px;flex:none}
+#top{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--b)}
+#top b{margin-right:8px}#fname{color:var(--m);margin-left:auto}
+#main{flex:1;display:grid;grid-template-columns:250px 1fr 390px;min-height:0}
+.col{background:var(--p);overflow:auto;min-height:0}.col.l{border-right:1px solid var(--b)}.col.r{border-left:1px solid var(--b);padding:10px}
+#mid{display:flex;flex-direction:column;min-height:0;min-width:0}
+#tabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--b);align-items:center}
+#tabs button.on,.chips button.on{background:var(--a);border-color:var(--a)}
+#view{flex:1;overflow:auto;min-height:0;position:relative}
+.lab{padding:7px 12px;cursor:pointer;display:flex;justify-content:space-between;border-bottom:1px solid #0003}
+.lab:hover{background:var(--p2)}.lab.on{background:var(--p2);border-left:3px solid var(--y)}.lab small{color:var(--m)}
+h4{margin:12px 12px 4px;color:var(--m);font-weight:600;font-size:12px;text-transform:uppercase}
+.f{display:flex;gap:6px;margin:6px 10px;align-items:center}.f>input,.f>select{flex:1}.r .f{margin:6px 0}
+.cf{padding:0 10px 14px;display:flex;flex-direction:column;gap:6px}
+.ch{display:flex;align-items:center;gap:6px;padding:4px 12px}.ch i{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid #fff5}.ch span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;gap:6px;align-items:center;padding:5px 10px;border-bottom:1px solid #0002}
+.row.on{background:#4f9dff22;outline:1px solid var(--a)}
+.chip{min-width:62px;text-align:center;font-size:11px;padding:3px 6px;border-radius:5px;background:#555;color:#fff;flex:none}
+.k-dialogue,.k-narr{background:#5b6472}.k-label{background:var(--y);color:#000}.k-menu{background:var(--r)}.k-opt{background:var(--o)}
+.k-if,.k-elif,.k-else{background:var(--g);color:#000}.k-jump,.k-call{background:#7c5cff}.k-scene,.k-show,.k-hide{background:#0e9aa7}.k-play,.k-stop,.k-queue{background:#c026d3}
+.row input.tx{flex:1;min-width:0}.row .sp{width:70px;flex:none;overflow:hidden;text-overflow:ellipsis}.ib{padding:2px 6px;border:0;background:none;color:var(--m)}.ib:hover{color:var(--t)}
+textarea#code{width:100%;height:100%;border:0;border-radius:0;background:#111317;font:13px/1.5 Consolas,monospace;resize:none;white-space:pre;tab-size:4;outline:0}
+#pv{aspect-ratio:16/9;background:#2a2f3a;border:1px solid var(--b);border-radius:8px;position:relative;overflow:hidden}
+#pv .bg{position:absolute;left:8px;top:6px;font-size:11px;color:#fff9}
+#pv .spr{position:absolute;bottom:20%;width:22%;height:62%;transform:translateX(-50%);background:#ffffff22;border:2px dashed #fff6;border-radius:8px;display:flex;align-items:flex-start;justify-content:center;font-size:11px;padding:4px;text-align:center}#pv .spr span{background:#0008;padding:1px 6px;border-radius:4px}
+#pv .box{position:absolute;left:4%;right:4%;bottom:4%;height:30%;background:#000c;border:1px solid #fff5;padding:6px 10px;overflow:hidden}
+#pv .nm{font-weight:700;font-size:15px}#pv .sy{font-style:italic;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px}.chips button{padding:3px 8px;font-size:12px}
+#form{background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:8px 10px}#form label{color:var(--m);font-size:12px;display:block;margin-top:4px}
+#form input,#form select,#form textarea{width:100%;margin-top:2px}#form textarea{height:84px}
+.v{color:var(--m);font-size:11px;margin-right:8px}.help{color:var(--m);font-size:12px;line-height:1.5}
+#msg{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:var(--p2);border:1px solid var(--a);padding:6px 14px;border-radius:8px;display:none;z-index:9}
+</style></head><body>
+<div id="top"><b>Ren.Py VC</b><span class="v" title="Ранняя версия: делайте копию проекта перед правкой">v0.1.0</span>
+<button id="bNew">Новый script.rpy</button><button id="bOpen">Открыть .rpy</button><button id="bSave" class="pri">Сохранить</button><button id="bSaveAs">Сохранить как…</button><button id="bUndo">↶ Отмена</button><button id="bHelp" title="О программе">?</button><span id="fname"></span>
+<input type="file" id="fi" accept=".rpy,.txt" hidden></div>
+<div id="main">
+<div class="col l"><h4>Labels (сцены)</h4><div id="labs"></div>
+<div class="f"><input id="newlab" placeholder="имя нового label"><button id="bLab" class="pri">+</button></div>
+<h4>Персонажи</h4><div id="clist"></div>
+<div class="cf"><input id="c_id" placeholder="id в коде (e, mc, nina…)"><input id="c_name" placeholder="Имя на экране">
+<div class="f" style="margin:0"><input type="color" id="c_col" value="#c8ffc8"><button id="c_ok" class="pri" style="flex:1">Создать персонажа</button><button id="c_x" hidden>✕</button></div></div></div>
+<div id="mid"><div id="tabs"><button data-v="frames" class="on">Кадры</button><button data-v="code">Код</button>
+<span class="help" style="margin-left:auto">Ctrl+S сохранить · Ctrl+Z отмена</span></div><div id="view"></div></div>
+<div class="col r"><div id="pv"></div>
+<div class="chips" id="chips"></div><div id="form"></div>
+<div class="f"><select id="where"><option value="auto">Вставка: авто</option><option value="after">после выбранного</option><option value="in">внутрь выбранного</option></select><button id="bDel" class="dng">Удалить выбранное</button></div>
+<div class="help" id="hint"></div></div></div>
+<div id="msg"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=s=>s.replace(/\\/g,'\\\\').replace(/"/g,'\\"'),uq=s=>s.replace(/\\"/g,'"').replace(/\\\\/g,'\\');
+let lines=['label start:','    return',''],eol='\n',bom='',handle=null,fname='script.rpy',sel=-1,curLabel=null,view='frames',kind='dlg',lastWho='',editChar=null,hist=[],P=null;
+const KW=new Set('label menu scene show hide with play stop queue pause jump call return if elif else define default init python screen transform image style translate while for pass window voice nvl'.split(' '));
+const CH={};
+const ind=s=>s.match(/^[ \t]*/)[0].replace(/\t/g,'    ').length;
+const toast=t=>{const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>m.style.display='none',2200)};
+const DLG=/^(?:([A-Za-z_]\w*)\s+)?("(?:[^"\\]|\\.)*")(\s+with\s+\w+)?\s*$/;
+function parse(){
+  const items=[],labels=[],edges=[];let cur=null,menus=[],opts=[];
+  for(const k in CH)delete CH[k];
+  lines.forEach((raw,i)=>{
+    const t=raw.trim();if(!t||t[0]=='#')return;const n=ind(raw);
+    let m,kind='raw',o={i,n,t};
+    const w=t.split(/\s+/)[0].replace(/[:(].*/,'');
+    if(n==0&&(m=t.match(/^label\s+([\w.]+)(?:\(.*\))?\s*:/))){kind='label';cur={name:m[1],start:i,end:lines.length,items:[]};if(labels.length)labels[labels.length-1].end=i;labels.push(cur);menus=[];opts=[]}
+    else{
+      while(opts.length&&opts[opts.length-1].n>=n)opts.pop();
+      while(menus.length&&n<=menus[menus.length-1])menus.pop();
+      if(w=='menu'&&t.endsWith(':')){kind='menu';menus.push(n)}
+      else if(menus.length&&n>menus[menus.length-1]&&t.endsWith(':')&&t[0]=='"'){kind='opt';o.text=(t.match(/^"((?:[^"\\]|\\.)*)"/)||[])[1]||'';opts.push({n,text:o.text})}
+      else if(KW.has(w)){kind=w;
+        if(w=='define'&&(m=t.match(/^define\s+([\w.]+)\s*=\s*(?:\w+\.)?Character\(\s*(?:_\()?\s*(?:"((?:[^"\\]|\\.)*)"|None)(.*)$/)))CH[m[1]]={i,name:m[2]||'',color:(m[3].match(/color\s*=\s*"(#[0-9a-fA-F]+)"/)||[])[1]||'#ffffff'};
+        if((w=='jump'||w=='call')&&(m=t.match(/^(?:jump|call)\s+(?:expression\s+)?([\w.]+)/))){o.target=m[1];if(cur)edges.push({from:cur.name,to:m[1],text:opts.length?opts[opts.length-1].text:'',call:w=='call'})}
+      }
+      else if(t[0]=='$'||t[0]=='@')kind='py';
+      else if((m=t.match(DLG))){kind=m[1]?'dialogue':'narr';o.who=m[1]||''}
+    }
+    o.kind=kind;items.push(o);if(cur&&kind!='label')cur.items.push(o);
+  });
+  return{items,labels,edges};
+}
+function snapshot(){hist.push(lines.join('\n'));if(hist.length>200)hist.shift()}
+function mutate(fn){snapshot();fn();refresh()}
+function block(i){const n=ind(lines[i]);let e=i;for(let j=i+1;j<lines.length;j++){if(!lines[j].trim())continue;if(ind(lines[j])>n)e=j;else break}return[i,e]}
+function refresh(keepCode){P=parse();if(!curLabel||!P.labels.find(l=>l.name==curLabel))curLabel=P.labels[0]?.name||null;
+  drawLabs();drawChars();drawView(keepCode);drawPv();hint();fillWho()}
+function drawLabs(){$('#labs').innerHTML=P.labels.map(l=>`<div class="lab ${l.name==curLabel?'on':''}" data-l="${esc(l.name)}">${esc(l.name)}<small>${l.items.length}</small></div>`).join('')||'<div class="help" style="padding:8px 12px">Нет ни одного label. Введите имя ниже и нажмите «+».</div>'}
+function drawChars(){$('#clist').innerHTML=Object.entries(CH).map(([k,c])=>`<div class="ch"><i style="background:${c.color}"></i><span><b>${esc(k)}</b> — ${esc(c.name||'(без имени)')}</span><button class="ib" data-ce="${esc(k)}" title="Изменить">✎</button><button class="ib" data-cd="${esc(k)}" title="Удалить">✕</button></div>`).join('')||'<div class="help" style="padding:4px 12px">Персонажей пока нет — создайте первого ниже.</div>'}
+function drawView(keepCode){
+  const v=$('#view');
+  if(view=='code'){if(keepCode)return;v.innerHTML='<textarea id="code" spellcheck="false"></textarea>';const c=$('#code');c.value=lines.join('\n');
+    c.oninput=()=>{snapshot();lines=c.value.split('\n');refresh(true)};
+    c.onkeydown=e=>{if(e.key=='Tab'){e.preventDefault();document.execCommand('insertText',false,'    ')}}}
+  else drawFrames()}
+function drawFrames(){
+  const l=P.labels.find(x=>x.name==curLabel);if(!l){$('#view').innerHTML='<div class="help" style="padding:20px">Создайте label слева («+») или откройте файл.</div>';return}
+  let h=`<div class="row ${sel==l.start?'on':''}" data-i="${l.start}"><span class="chip k-label">label</span><b>${esc(l.name)}</b></div>`;
+  for(const it of l.items){
+    const pad=Math.max(0,it.n-4)/4*18;let body;
+    if(it.kind=='dialogue'||it.kind=='narr'){const tx=uq((it.t.match(/"((?:[^"\\]|\\.)*)"/)||[])[1]||'');
+      body=`<span class="sp" style="color:${CH[it.who]?.color||'#fff'}">${esc(it.who)}</span><input class="tx" data-edit="${it.i}" value="${esc(tx)}">`}
+    else if(it.kind=='opt')body=`<input class="tx" data-edit="${it.i}" value="${esc(it.text)}">`;
+    else body=`<input class="tx" data-raw="${it.i}" value="${esc(it.t)}">`;
+    const add=it.kind=='menu'?`<button class="ib" data-addopt="${it.i}" title="Добавить вариант">＋вариант</button>`:'';
+    h+=`<div class="row ${it.i==sel?'on':''}" data-i="${it.i}" style="padding-left:${10+pad}px"><span class="chip k-${it.kind}">${it.kind=='narr'?'текст':it.kind=='dialogue'?'реплика':it.kind}</span>${body}${add}<button class="ib" data-up="${it.i}">▲</button><button class="ib" data-dn="${it.i}">▼</button><button class="ib" data-del="${it.i}">✕</button></div>`}
+  $('#view').innerHTML=h}
+/* ---------- PREVIEW ---------- */
+const POS={left:.2,center:.5,right:.8,truecenter:.5,topleft:.2,topright:.8,top:.5,offscreenleft:-.15,offscreenright:1.15};
+function posOf(at,prev){if(!at)return prev??.5;for(const w of at.split(/[\s,]+/)){if(POS.hasOwnProperty(w))return POS[w];const m=w.match(/^t(\d)(\d)$/);if(m)return(+m[2])/(+m[1]+1)}return prev??.5}
+function drawPv(){
+  const pv=$('#pv'),l=P.labels.find(x=>x.name==curLabel);let bg='',sp={},who='',say='';
+  if(l){const end=sel>=0?sel:1e9;
+    for(const it of l.items){if(it.i>end)break;const r=it.t.split(/\s+/).slice(1).join(' ');
+      if(it.kind=='scene'){bg=r.replace(/\s+(with|at|onlayer|behind|zorder)\b.*$/,'');sp={}}
+      else if(it.kind=='show'){const label=r.replace(/\s+(at|with|behind|as|zorder|onlayer)\b.*$/,'').trim(),as=r.match(/\bas\s+(\w+)/),key=as?as[1]:label.split(/\s+/)[0];
+        const at=(r.match(/\bat\s+(.+?)(?=\s+(?:with|behind|as|zorder|onlayer)\b|$)/)||[])[1];sp[key]={label,x:posOf(at,sp[key]?.x)}}
+      else if(it.kind=='hide'){delete sp[r.split(/\s+/)[0]]}
+      else if(it.kind=='dialogue'||it.kind=='narr'){who=it.who;say=uq((it.t.match(/"((?:[^"\\]|\\.)*)"/)||[])[1]||'')}}}
+  const hue=[...bg].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+  pv.style.background=bg?`linear-gradient(135deg,hsl(${hue},35%,28%),hsl(${(hue+50)%360},40%,18%))`:'#2a2f3a';
+  pv.innerHTML=`<div class="bg">${bg?'фон: '+esc(bg):'фон не задан'}</div>`+Object.values(sp).map(s=>`<div class="spr" style="left:${s.x*100}%"><span>${esc(s.label)}</span></div>`).join('')+
+    `<div class="box"><div class="nm" style="color:${CH[who]?.color||'#f5c518'}">${esc(CH[who]?.name||who||'')}</div><div class="sy">${esc(say)}</div></div>`}
+/* ---------- INSERT SYSTEM ---------- */
+const KINDS=[['dlg','Реплика'],['scene','Фон'],['show','Спрайт'],['hide','Скрыть'],['menu','Выбор'],['if','Условие'],['jump','jump'],['call','call'],['audio','Звук'],['pause','Пауза'],['with','Переход'],['return','return'],['py','Python $']];
+const TR=['','dissolve','fade','move','pixellate','vpunch','hpunch'];
+const trOpt=`<option value="">без перехода</option>`+TR.slice(1).map(x=>`<option>${x}</option>`).join('');
+function drawChips(){$('#chips').innerHTML=KINDS.map(([k,n])=>`<button data-k="${k}" class="${k==kind?'on':''}">${n}</button>`).join('')}
+function whoOpts(){return`<option value="">— рассказчик (без имени) —</option>`+Object.entries(CH).map(([k,c])=>`<option value="${esc(k)}" ${k==lastWho?'selected':''}>${esc(k)} — ${esc(c.name)}</option>`).join('')}
+function fillWho(){const s=$('#f_who');if(s){const v=s.value;s.innerHTML=whoOpts();s.value=v||lastWho}const d=$('#dl_lab');if(d)d.innerHTML=P.labels.map(l=>`<option value="${esc(l.name)}">`).join('')}
+function drawForm(){drawChips();let h='';
+  if(kind=='dlg')h=`<label>Кто говорит</label><select id="f_who">${whoOpts()}</select><label>Текст (Enter — добавить и продолжить)</label><input id="f_tx" placeholder="Привет!">`;
+  else if(kind=='narr')h=`<label>Текст рассказчика</label><input id="f_tx" placeholder="Был обычный день.">`;
+  else if(kind=='scene')h=`<label>Фон (имя картинки)</label><input id="f_a" placeholder="bg room"><label>Переход</label><select id="f_tr">${trOpt}</select>`;
+  else if(kind=='show')h=`<label>Спрайт (имя и вариант)</label><input id="f_a" placeholder="eileen happy"><label>Позиция</label><select id="f_at"><option value="">по умолчанию</option><option>left</option><option>center</option><option>right</option></select><label>Переход</label><select id="f_tr">${trOpt}</select>`;
+  else if(kind=='hide')h=`<label>Что скрыть</label><input id="f_a" placeholder="eileen"><label>Переход</label><select id="f_tr">${trOpt}</select>`;
+  else if(kind=='menu')h=`<label>Вопрос (необязательно)</label><input id="f_q"><label>Варианты — по одному в строке</label><textarea id="f_o">Вариант 1\nВариант 2</textarea>`;
+  else if(kind=='if')h=`<label>Условие</label><input id="f_a" placeholder="love >= 3"><label><input type="checkbox" id="f_else" checked style="width:auto"> добавить else</label>`;
+  else if(kind=='jump'||kind=='call')h=`<label>Куда (label)</label><input id="f_a" list="dl_lab" placeholder="имя label"><datalist id="dl_lab"></datalist>`;
+  else if(kind=='audio')h=`<label>Действие</label><select id="f_act"><option>play music</option><option>play sound</option><option>queue music</option><option>stop music</option></select><label>Файл</label><input id="f_a" placeholder="audio/theme.ogg">`;
+  else if(kind=='pause')h=`<label>Секунд</label><input id="f_a" value="1.0">`;
+  else if(kind=='with')h=`<label>Переход</label><select id="f_tr">${trOpt.replace('без перехода','dissolve').replace('<option>dissolve</option>','')}</select>`;
+  else if(kind=='py')h=`<label>Код ($ …)</label><input id="f_a" placeholder="love += 1">`;
+  else h='<div class="help">Строка <b>return</b> завершит сцену.</div>';
+  $('#form').innerHTML=h+`<div class="f" style="margin-top:8px"><button id="bAdd" class="pri" style="flex:1">Добавить</button></div>`;fillWho()}
+function gen(){const v=id=>($('#'+id)?.value||'').trim(),tr=()=>v('f_tr')?[`with ${v('f_tr')}`]:[];
+  switch(kind){
+    case'dlg':{const w=v('f_who'),t=v('f_tx');if(!t)return'Введите текст';lastWho=w;return[`${w?w+' ':''}"${q(t)}"`]}
+    case'narr':{const t=v('f_tx');if(!t)return'Введите текст';return[`"${q(t)}"`]}
+    case'scene':if(!v('f_a'))return'Введите имя фона';return[`scene ${v('f_a')}`,...tr()];
+    case'show':if(!v('f_a'))return'Введите имя спрайта';return[`show ${v('f_a')}${v('f_at')?' at '+v('f_at'):''}`,...tr()];
+    case'hide':if(!v('f_a'))return'Введите, что скрыть';return[`hide ${v('f_a')}`,...tr()];
+    case'menu':{const o=v('f_o').split('\n').map(x=>x.trim()).filter(Boolean);if(!o.length)return'Добавьте варианты';
+      return['menu:',...(v('f_q')?[`    "${q(v('f_q'))}"`]:[]),...o.flatMap(x=>[`    "${q(x)}":`,'        pass'])]}
+    case'if':if(!v('f_a'))return'Введите условие';return[`if ${v('f_a')}:`,'    pass',...($('#f_else')?.checked?['else:','    pass']:[])];
+    case'jump':case'call':if(!v('f_a'))return'Укажите label';return[`${kind} ${v('f_a')}`];
+    case'audio':{const a=v('f_act');if(a=='stop music')return['stop music'];if(!v('f_a'))return'Укажите файл';return[`${a} "${v('f_a')}"`]}
+    case'pause':return[`pause ${v('f_a')||'1.0'}`];
+    case'with':return[`with ${v('f_tr')||'dissolve'}`];
+    case'return':return['return'];
+    case'py':if(!v('f_a'))return'Введите код';return[`$ ${v('f_a')}`]}}
+function childInd(it){const nx=P.items.find(x=>x.i>it.i&&x.n>it.n);return nx&&nx.i<=block(it.i)[1]?nx.n:it.n+4}
+function where(){
+  const l=P.labels.find(x=>x.name==curLabel);if(!l)return null;
+  const it=sel>=0?P.items.find(x=>x.i==sel&&x.i>=l.start&&x.i<l.end):null,mode=$('#where').value;
+  const base=l.items.length?Math.min(...l.items.map(x=>x.n)):4,tops=l.items.filter(x=>x.n==base),tl=tops[tops.length-1],term=tl&&(tl.kind=='return'||tl.kind=='jump')?tl:null;
+  if(!it){if(term)return{at:term.i,n:base,d:'перед «'+term.t.slice(0,24)+'» в конце label'};const last=l.items.length?Math.max(...l.items.map(x=>x.i)):l.start;return{at:last+1,n:base,d:'в конец label «'+l.name+'»'}}
+  if(mode=='auto'&&term&&it===term)return{at:term.i,n:base,d:'перед «'+term.t.slice(0,24)+'»'};
+  const canIn=/:$/.test(it.t),inside=canIn&&(mode=='in'||(mode=='auto'&&(it.kind=='label'||it.kind=='opt')));
+  if(inside)return{at:it.i+1,n:it.kind=='label'?(l.items.length?Math.min(...l.items.map(x=>x.n)):4):childInd(it),d:'внутрь «'+it.t.slice(0,24)+'»'};
+  let e=block(it.i)[1],tx=it.t;const nx=P.items.find(x=>x.i>e);
+  if(['scene','show','hide'].includes(it.kind)&&nx&&nx.kind=='with'&&nx.n==it.n&&nx.i<l.end){e=nx.i;tx=nx.t}
+  return{at:e+1,n:it.n,d:'после «'+tx.slice(0,24)+'»'}}
+function effSel(i){const it=P.items.find(x=>x.i==i);if(!it||!['scene','show','hide'].includes(it.kind))return i;const nx=P.items.find(x=>x.i>i);return nx&&nx.kind=='with'&&nx.n==it.n?nx.i:i}
+function hint(){const w=where();$('#hint').innerHTML=w?'Вставлю: <b>'+esc(w.d)+'</b><br>Выберите строку в «Кадрах» — блок добавится рядом. Нераспознанный код сохраняется как есть.':'Сначала создайте label слева.'}
+function insert(){
+  const w=where();if(!w){toast('Сначала создайте label');return}
+  const g=gen();if(typeof g=='string'){toast(g);return}
+  const pad=' '.repeat(w.n),add=g.map(x=>pad+x);
+  mutate(()=>lines.splice(w.at,0,...add));sel=(kind=='menu'||kind=='if')?w.at:w.at+add.length-1;
+  P=parse();drawLabs();drawView();drawPv();hint();document.querySelector('.row.on')?.scrollIntoView({block:'nearest'});
+  const f=$('#f_tx')||$('#f_a');if(kind=='dlg'||kind=='narr'){const t=$('#f_tx');t.value='';t.focus()}}
+function addLabel(){const n=$('#newlab').value.trim();if(!/^[A-Za-z_][\w]*$/.test(n)){toast('Имя label: латиница, цифры и _');return}
+  if(P.labels.find(l=>l.name==n)){toast('Такой label уже есть');return}
+  const empty=lines.every(x=>!x.trim());mutate(()=>{if(empty)lines=[];else if(lines[lines.length-1]!=='')lines.push('');lines.push('label '+n+':','    return','')});
+  curLabel=n;sel=-1;$('#newlab').value='';refresh()}
+function charIdx(){const a=Object.values(CH).map(c=>c.i);if(a.length)return Math.max(...a)+1;const f=P.labels[0];return f?f.start:0}
+function saveChar(){const id=$('#c_id').value.trim(),name=$('#c_name').value.trim(),col=$('#c_col').value;
+  if(!/^[A-Za-z_]\w*$/.test(id)){toast('id: латиница, цифры и _ (например e или mc)');return}
+  if(!name){toast('Введите имя персонажа');return}
+  if(editChar){const c=CH[editChar];mutate(()=>{let t=lines[c.i];
+      t=t.replace(/"((?:[^"\\]|\\.)*)"/,()=>'"'+q(name)+'"');
+      t=/color\s*=\s*"[^"]*"/.test(t)?t.replace(/(color\s*=\s*)"[^"]*"/,(m,a)=>a+'"'+col+'"'):t.replace(/\)\s*$/,', color="'+col+'")');
+      t=t.replace(/^(\s*define\s+)[\w.]+/,'$1'+id);lines[c.i]=t;
+      if(id!=editChar)P.items.filter(x=>x.kind=='dialogue'&&x.who==editChar).forEach(x=>lines[x.i]=lines[x.i].replace(new RegExp('^(\\s*)'+editChar+'\\b'),'$1'+id))})}
+  else{if(CH[id]){toast('Персонаж с таким id уже есть');return}
+    const at=charIdx(),first=!Object.keys(CH).length;mutate(()=>lines.splice(at,0,`define ${id} = Character("${q(name)}", color="${col}")`,...(first&&P.labels[0]&&at==P.labels[0].start?['']:[])))}
+  cancelChar();toast('Персонаж «'+id+'» сохранён — теперь он есть в списке «Кто говорит»')}
+function cancelChar(){editChar=null;$('#c_id').value='';$('#c_name').value='';$('#c_ok').textContent='Создать персонажа';$('#c_x').hidden=true}
+/* ---------- FILES ---------- */
+function load(txt,name){bom=txt.charCodeAt(0)==0xFEFF?'\uFEFF':'';if(bom)txt=txt.slice(1);eol=txt.includes('\r\n')?'\r\n':'\n';lines=txt.split(/\r?\n/);fname=name;hist=[];sel=-1;curLabel=null;$('#fname').textContent=name;refresh()}
+async function openFile(){
+  if(window.showOpenFilePicker){try{const[h]=await showOpenFilePicker({types:[{description:"Ren'Py",accept:{'text/plain':['.rpy']}}]});handle=h;load(await(await h.getFile()).text(),h.name);return}catch(e){if(e.name=='AbortError')return}}
+  $('#fi').click()}
+async function save(as){const data=bom+lines.join(eol);if(as)handle=null;
+  if(handle&&handle.createWritable){try{const w=await handle.createWritable();await w.write(data);await w.close();toast('Сохранено: '+fname);return}catch(e){}}
+  if(window.showSaveFilePicker){try{handle=await showSaveFilePicker({suggestedName:fname||'script.rpy'});fname=handle.name;$('#fname').textContent=fname;const w=await handle.createWritable();await w.write(data);await w.close();toast('Сохранено');return}catch(e){if(e.name=='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));a.download=fname||'script.rpy';a.click();toast('Файл скачан')}
+function undo(){if(!hist.length)return;lines=hist.pop().split('\n');refresh()}
+/* ---------- EVENTS ---------- */
+$('#bOpen').onclick=openFile;$('#bSave').onclick=()=>save();$('#bSaveAs').onclick=()=>save(true);$('#bUndo').onclick=undo;$('#bHelp').onclick=()=>alert('Ren.Py Visual Creator v0.1.0 (альфа)\n\nВизуальный редактор .rpy: Кадры, превью сцены, вставка блоков и персонажей, режим Код.\n\n• Всё работает локально, файлы никуда не отправляются.\n• Не забывайте делать резервные копии!.\n• Нераспознанный код сохраняется как есть.\n• Прямое сохранение в файл работает в Chrome/Edge; в других браузерах файл скачивается.');
+$('#fi').onchange=async e=>{const f=e.target.files[0];if(f){handle=null;load(await f.text(),f.name)}};
+$('#bNew').onclick=()=>{if(hist.length&&!confirm('Создать пустой script.rpy? Несохранённые правки пропадут.'))return;handle=null;bom='';eol='\n';fname='script.rpy';lines=['label start:','    return',''];hist=[];sel=-1;curLabel=null;$('#fname').textContent='script.rpy (новый)';refresh()};
+$('#bLab').onclick=addLabel;$('#newlab').onkeydown=e=>{if(e.key=='Enter')addLabel()};
+$('#c_ok').onclick=saveChar;$('#c_x').onclick=cancelChar;$('#c_name').onkeydown=$('#c_id').onkeydown=e=>{if(e.key=='Enter')saveChar()};
+$('#clist').onclick=e=>{const ed=e.target.closest('[data-ce]'),dl=e.target.closest('[data-cd]');
+  if(ed){const k=ed.dataset.ce,c=CH[k];editChar=k;$('#c_id').value=k;$('#c_name').value=c.name;$('#c_col').value=c.color.length==7?c.color:'#ffffff';$('#c_ok').textContent='Сохранить изменения';$('#c_x').hidden=false}
+  if(dl){const k=dl.dataset.cd;mutate(()=>lines.splice(CH[k].i,1));toast('Персонаж удалён (реплики с ним остались в коде)')}};
+$('#chips').onclick=e=>{const b=e.target.closest('[data-k]');if(b){kind=b.dataset.k;drawForm()}};
+$('#form').onclick=e=>{if(e.target.id=='bAdd')insert()};
+$('#form').onkeydown=e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'&&e.target.type!='checkbox'){e.preventDefault();insert()}};
+$('#where').onchange=hint;
+$('#bDel').onclick=()=>{const it=sel>=0&&P.items.find(x=>x.i==sel);if(!it||it.kind=='label'){toast('Выберите строку (не label)');return}const[a,b]=block(sel);mutate(()=>lines.splice(a,b-a+1));sel=-1;refresh()};
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==b));drawView()};
+$('#labs').onclick=e=>{const l=e.target.closest('[data-l]');if(l){curLabel=l.dataset.l;sel=-1;refresh()}};
+$('#view').onclick=e=>{
+  const d=e.target.closest('[data-del]'),u=e.target.closest('[data-up]'),n=e.target.closest('[data-dn]'),ao=e.target.closest('[data-addopt]');
+  if(ao){const i=+ao.dataset.addopt,e2=block(i)[1],it=P.items.find(x=>x.i==i);const pad=' '.repeat(childInd(it));mutate(()=>lines.splice(e2+1,0,`${pad}"Новый вариант":`,`${pad}    pass`));sel=e2+1;refresh();return}
+  if(d){const[a,b]=block(+d.dataset.del);mutate(()=>lines.splice(a,b-a+1));sel=-1;refresh();return}
+  if(u||n){const i=+(u||n).dataset[u?'up':'dn'];const[a,b]=block(i),na=ind(lines[a]);
+    if(u){let j=a-1;while(j>=0&&!lines[j].trim())j--;if(j<0||ind(lines[j])<na)return toast('Выше двигать нельзя');let c0=j;while(c0>0&&ind(lines[c0])>na)c0--;if(ind(lines[c0])!=na||/^label\b/.test(lines[c0]))return toast('Выше двигать нельзя');
+      mutate(()=>{const blk=lines.splice(a,b-a+1);lines.splice(c0,0,...blk)});sel=c0}
+    else{let j=b+1;while(j<lines.length&&!lines[j].trim())j++;if(j>=lines.length||ind(lines[j])!=na)return toast('Ниже двигать нельзя');const e2=block(j)[1],len=b-a+1;
+      mutate(()=>{const blk=lines.splice(a,len);lines.splice(e2-len+1,0,...blk)});sel=e2-len+1}
+    refresh();return}
+  const r=e.target.closest('[data-i]');if(r&&!e.target.matches('input')){sel=effSel(+r.dataset.i);drawFrames();drawPv();hint()}};
+$('#view').onfocusin=e=>{const r=e.target.closest('[data-i]');if(r&&e.target.matches('input')){sel=effSel(+r.dataset.i);document.querySelectorAll('.row.on').forEach(x=>x.classList.remove('on'));(document.querySelector('.row[data-i="'+sel+'"]')||r).classList.add('on');drawPv();hint()}};
+$('#view').onchange=e=>{const d=e.target.dataset;if(d.edit!=null){const i=+d.edit,v=q(e.target.value);mutate(()=>{lines[i]=lines[i].replace(/"((?:[^"\\]|\\.)*)"/,()=>'"'+v+'"')})}
+  else if(d.raw!=null){const i=+d.raw,n=ind(lines[i]);mutate(()=>{lines[i]=' '.repeat(n)+e.target.value.trim()})}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key=='s'){e.preventDefault();save()}if((e.ctrlKey||e.metaKey)&&e.key=='z'&&view!='code'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+drawForm();refresh();$('#fname').textContent='script.rpy (новый)';
+</script></body></html>
